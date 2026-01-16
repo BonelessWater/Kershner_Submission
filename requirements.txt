@@ -1,0 +1,11 @@
+pandas
+numpy
+yfinance
+xgboost
+scikit-learn
+pyarrow
+
+# Optional
+# matplotlib
+# seaborn
+# algosystem

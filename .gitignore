@@ -1,0 +1,47 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+.eggs/
+dist/
+build/
+venv/
+env/
+.env
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Data cache (large files)
+Building_Permit_Growth/data/*.parquet
+
+# Generated output (keep in output/ folder)
+Building_Permit_Growth/output/
+
+# Temporary files
+*.tmp
+*.temp
+tmpclaude-*
+
+# Old scattered output files (now in output/)
+Building_Permit_Growth/strategy.csv
+Building_Permit_Growth/positions.csv
+Building_Permit_Growth/model_performance.csv
+Building_Permit_Growth/train_*.csv
+Building_Permit_Growth/test_*.csv
+Building_Permit_Growth/trading_signals_*.csv
+Building_Permit_Growth/dashboard.html
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb
+
+# OS
+.DS_Store
+Thumbs.db
