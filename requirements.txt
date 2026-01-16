@@ -2,10 +2,11 @@ pandas
 numpy
 yfinance
 xgboost
-scikit-learn
 pyarrow
-
-# Optional
-# matplotlib
-# seaborn
-# algosystem
+algosystem
+scipy
+ta-lib
+matplotlib
+seaborn
+statsmodels
+scikit-learn

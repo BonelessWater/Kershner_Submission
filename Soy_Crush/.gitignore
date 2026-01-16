@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+.eggs/
+dist/
+build/
+venv/
+env/
+.env
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Jupyter
+.ipynb_checkpoints/
+notebooks/
+
+# Output (generated results)
+output/
+retry/results/
+
+# Temporary files
+*.tmp
+*.temp
+tmpclaude-*
+
+# OS
+.DS_Store
+Thumbs.db
