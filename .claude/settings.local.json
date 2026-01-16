@@ -3,7 +3,10 @@
     "allow": [
       "Bash(wc:*)",
       "Bash(python run_backtest_algosystem.py:*)",
-      "Bash(python enhanced_strategy.py:*)"
+      "Bash(python enhanced_strategy.py:*)",
+      "Bash(python main.py:*)",
+      "Bash(python:*)",
+      "Bash(pushd:*)"
     ]
   }
 }
