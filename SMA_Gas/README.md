@@ -202,6 +202,14 @@ combined = (weight_MLR * pred_MLR + weight_ANN * pred_ANN) / (weight_MLR + weigh
 | R-squared | 0.92 | [0.91, 0.93] |
 | Final Value | 4.75x | [4.30x, 5.20x] |
 
+## Dashboard
+
+![Strategy Dashboard](dashboard_sma_gas.png)
+
+*Dashboard generated using AlgoSystem showing equity curve, drawdowns, rolling metrics, and benchmark comparison.*
+
+📄 **[Download Dashboard PDF](dashboard_sma_gas.pdf)**
+
 ## Usage
 
 ```bash

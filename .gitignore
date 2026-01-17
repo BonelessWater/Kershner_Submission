@@ -30,14 +30,7 @@ Building_Permit_Growth/output/
 *.temp
 tmpclaude-*
 
-# Old scattered output files (now in output/)
-Building_Permit_Growth/strategy.csv
-Building_Permit_Growth/positions.csv
-Building_Permit_Growth/model_performance.csv
-Building_Permit_Growth/train_*.csv
-Building_Permit_Growth/test_*.csv
-Building_Permit_Growth/trading_signals_*.csv
-Building_Permit_Growth/dashboard.html
+strategy.csv
 
 # Jupyter
 .ipynb_checkpoints/

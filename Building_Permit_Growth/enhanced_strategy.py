@@ -796,15 +796,16 @@ def calculate_enhanced_positions(signals_df, returns_df, prices_df, bp_features,
 # ============================================================================
 
 def walk_forward_backtest(bp_data, prices, returns, macro_data, tech_features,
-                          train_years=10, test_months=12, initial_capital=100000):
+                          initial_train_years=5, test_years=1, initial_capital=1.0):
     """
-    Walk-forward optimization:
-    - Train on expanding window
-    - Test on next N months
-    - Re-train periodically
+    Walk-forward optimization with yearly retraining:
+    - Start with initial_train_years of training data
+    - Test on the next year
+    - Re-train every year with all prior data (expanding window)
+    - Output only the test period equity curve
     """
     print("\n" + "=" * 60)
-    print("WALK-FORWARD BACKTEST")
+    print("WALK-FORWARD BACKTEST (Yearly Retraining)")
     print("=" * 60)
 
     # Create features
@@ -819,25 +820,29 @@ def walk_forward_backtest(bp_data, prices, returns, macro_data, tech_features,
 
     # Initialize
     all_positions = []
-    all_returns = []
     all_model_results = []
+    test_period_starts = []
 
-    # Walk-forward loop
-    train_end = start_date + pd.DateOffset(years=train_years)
+    # Start after initial training period
+    train_end = start_date + pd.DateOffset(years=initial_train_years)
+
+    print(f"\nData range: {start_date.strftime('%Y-%m')} to {end_date.strftime('%Y-%m')}")
+    print(f"Initial training period: {initial_train_years} years")
+    print(f"Test period: {test_years} year(s), retrain yearly")
 
     while train_end < end_date:
-        test_end = min(train_end + pd.DateOffset(months=test_months), end_date)
+        test_end = min(train_end + pd.DateOffset(years=test_years), end_date)
 
         print(f"\n--- Training: {start_date.strftime('%Y-%m')} to {train_end.strftime('%Y-%m')} ---")
         print(f"--- Testing:  {train_end.strftime('%Y-%m')} to {test_end.strftime('%Y-%m')} ---")
 
-        # Split data
+        # Split data (expanding window for training)
         train_data = aligned_data[aligned_data.index <= train_end]
         test_data = aligned_data[(aligned_data.index > train_end) &
                                   (aligned_data.index <= test_end)]
 
-        if len(train_data) < 60 or len(test_data) < 1:
-            train_end = train_end + pd.DateOffset(months=test_months)
+        if len(train_data) < 36 or len(test_data) < 1:
+            train_end = train_end + pd.DateOffset(years=test_years)
             continue
 
         # Dynamic universe selection
@@ -854,8 +859,8 @@ def walk_forward_backtest(bp_data, prices, returns, macro_data, tech_features,
 
         print(f"  Selected universe: {selected_tickers}")
 
-        # Train model
-        predictor = BlendedPredictor(n_features=15, xgb_weight=0.5, ridge_weight=0.5)
+        # Train model (fresh XGBoost + Ridge each year)
+        predictor = BlendedPredictor(n_features=15, xgb_weight=0.7, ridge_weight=0.3)
         model_results = predictor.train_all(train_data, selected_tickers)
         all_model_results.append(model_results)
 
@@ -864,7 +869,7 @@ def walk_forward_backtest(bp_data, prices, returns, macro_data, tech_features,
                                      (bp_features.index <= test_end)]
 
         if len(test_features) == 0:
-            train_end = train_end + pd.DateOffset(months=test_months)
+            train_end = train_end + pd.DateOffset(years=test_years)
             continue
 
         signals = generate_enhanced_signals(test_features, predictor, prices, tech_features)
@@ -881,11 +886,12 @@ def walk_forward_backtest(bp_data, prices, returns, macro_data, tech_features,
         )
 
         all_positions.append(positions)
+        test_period_starts.append(train_end)
 
-        # Move forward
-        train_end = train_end + pd.DateOffset(months=test_months)
+        # Move forward by 1 year (retrain yearly)
+        train_end = train_end + pd.DateOffset(years=test_years)
 
-    # Combine all positions
+    # Combine all test positions
     if not all_positions:
         print("No positions generated!")
         return None
@@ -893,12 +899,17 @@ def walk_forward_backtest(bp_data, prices, returns, macro_data, tech_features,
     full_positions = pd.concat(all_positions)
     full_positions = full_positions[~full_positions.index.duplicated(keep='last')]
 
-    # Run backtest
+    # Determine the start of the test period (first test_period_start)
+    test_start_date = min(test_period_starts) if test_period_starts else None
+
+    # Run backtest on TEST PERIOD ONLY
     print("\n" + "-" * 60)
-    print("FINAL BACKTEST")
+    print("FINAL BACKTEST (Test Period Only)")
     print("-" * 60)
 
-    results, backtest_data = backtest_strategy(full_positions, returns, initial_capital)
+    # Filter returns to only the test period
+    test_period_returns = returns[returns.index > test_start_date]
+    results, backtest_data = backtest_strategy(full_positions, test_period_returns, initial_capital)
 
     # Combine model results
     all_model_df = pd.concat(all_model_results, ignore_index=True)
@@ -907,7 +918,8 @@ def walk_forward_backtest(bp_data, prices, returns, macro_data, tech_features,
         'results': results,
         'backtest_data': backtest_data,
         'positions': full_positions,
-        'model_results': all_model_df
+        'model_results': all_model_df,
+        'test_start_date': test_start_date
     }
 
 
@@ -1042,10 +1054,12 @@ def main():
     macro_data = load_macro_data(start_date, end_date)
     tech_features = calculate_technical_features(prices)
 
-    # Run walk-forward backtest
+    # Run walk-forward backtest with yearly retraining
+    # - 5 years initial training (2000-2004)
+    # - Test starts 2005, retrain every year
     results = walk_forward_backtest(
         bp_data, prices, returns, macro_data, tech_features,
-        train_years=10, test_months=12, initial_capital=100000
+        initial_train_years=5, test_years=1, initial_capital=1.0
     )
 
     if results is None:
@@ -1054,12 +1068,27 @@ def main():
 
     # Save results
     print("\nSaving results...")
+
+    # Save detailed backtest data
     results['backtest_data'].to_csv(OUTPUT_DIR / 'enhanced_backtest.csv')
     results['positions'].to_csv(OUTPUT_DIR / 'enhanced_positions.csv')
     results['model_results'].to_csv(OUTPUT_DIR / 'enhanced_model_results.csv')
     pd.DataFrame([results['results']]).to_csv(OUTPUT_DIR / 'enhanced_metrics.csv', index=False)
 
+    # Save strategy.csv in AlgoSystem format (test period only, equity curve)
+    # Format: Date as index, Strategy column with portfolio value
+    strategy_df = pd.DataFrame({
+        'Strategy': results['backtest_data']['portfolio_value']
+    })
+    strategy_df.index.name = 'Date'
+    strategy_df.to_csv(OUTPUT_DIR / 'strategy.csv')
+
+    # Also save to root for easy access
+    strategy_df.to_csv('strategy.csv')
+
     print(f"  Saved to {OUTPUT_DIR}/")
+    print(f"  strategy.csv: Test period only ({results['test_start_date'].strftime('%Y-%m')} onwards)")
+    print(f"  {len(strategy_df)} days, Final value: {strategy_df['Strategy'].iloc[-1]:.4f}")
 
     print("\n" + "=" * 60)
     print("COMPLETE")

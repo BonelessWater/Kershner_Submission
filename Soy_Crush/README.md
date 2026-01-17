@@ -174,6 +174,14 @@ Position size is dynamically calculated based on:
 | Sharpe Ratio | 2.25 |
 | Max Drawdown | -61.4% |
 
+## Dashboard
+
+![Strategy Dashboard](dashboard_soy_crush.png)
+
+*Dashboard generated using AlgoSystem showing equity curve, drawdowns, rolling metrics, and benchmark comparison.*
+
+📄 **[Download Dashboard PDF](dashboard_soy_crush.pdf)**
+
 ## Usage
 
 ```bash

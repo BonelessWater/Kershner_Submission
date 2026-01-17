@@ -26,7 +26,7 @@ TRAIN_START = '2000-01-01'
 TRAIN_END = '2020-12-31'
 TEST_START = '2021-01-01'
 TEST_END = '2025-12-31'
-INITIAL_CAPITAL = 100000
+INITIAL_CAPITAL = 1
 
 # ============================================================================
 # TRADE ENGINE
@@ -41,7 +41,7 @@ class TradeEngine:
     - Trade logging
     """
 
-    def __init__(self, initial_capital=100000, transaction_cost=0.001, slippage=0.0005):
+    def __init__(self, initial_capital=1, transaction_cost=0.001, slippage=0.0005):
         self.initial_capital = initial_capital
         self.transaction_cost = transaction_cost
         self.slippage = slippage

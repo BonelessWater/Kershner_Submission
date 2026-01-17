@@ -246,6 +246,14 @@ selected = tickers where correlation > 0.15
 | 2 | 2000-2011 | 2011-2012 | -3.4% |
 | ... | ... | ... | ... |
 
+## Dashboard
+
+![Strategy Dashboard](dashboard_bpg.png)
+
+*Dashboard generated using AlgoSystem showing equity curve, drawdowns, rolling metrics, and benchmark comparison.*
+
+📄 **[Download Dashboard PDF](dashboard_bpg.pdf)**
+
 ## Usage
 
 ### Basic Run
